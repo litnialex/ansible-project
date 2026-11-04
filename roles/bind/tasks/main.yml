@@ -33,6 +33,12 @@
   notify: restart bind
   tags: bindconf
 
+- name: check for packaged default zones
+  stat:
+    path: '{{ bind_config_basepath }}/named.conf.default-zones'
+  register: bind_default_zones
+  tags: bindconf
+
 - name: setup config files
   template: src={{ item }} dest={{ bind_config_basepath }}/{{ item }} owner={{ bind_user }} group={{ bind_group }} mode=0600 backup=yes
   with_items:

@@ -38,10 +38,16 @@
       <target dev='{{ name }}-0'/>
       <model type='virtio'/>
     </interface>
+{%- elif iface == "network" %}
+    <interface type='network'>
+      <source network='{{ network | d("default") }}'/>
+      <target dev='{{ name }}-0'/>
+      <model type='virtio'/>
+    </interface>
 {%- elif iface == "direct" %}
     <interface type='direct'>
       <source dev='vlan{{vlan}}' mode='bridge'/>
-      <target dev='{{name}}0'/>
+      <target dev='{{name}}-0'/>
       <model type='virtio'/>
     </interface>
 {%- elif iface == "bridge" %}

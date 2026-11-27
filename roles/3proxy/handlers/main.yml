@@ -1,0 +1,6 @@
+---
+- name: restart 3proxy
+  become: true
+  service: name=3proxy state=restarted
+  # The project forces handlers even when a task fails.
+  when: proxy_package is not defined or proxy_package is succeeded

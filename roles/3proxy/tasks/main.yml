@@ -1,0 +1,103 @@
+---
+- name: Check the chroot 3proxy config
+  become: true
+  stat: path=/usr/local/3proxy/conf/3proxy.cfg checksum_algorithm=md5
+  register: proxy_config
+  tags: 3proxy_config
+
+- name: Read the package's 3proxy conffile checksums
+  command: dpkg-query -W -f='${Conffiles}' 3proxy
+  register: proxy_conffiles
+  changed_when: false
+  failed_when: proxy_conffiles.rc not in [0, 1]
+  check_mode: no
+  when: proxy_config.stat.exists
+  tags: 3proxy_config
+
+# Upstream starts 3proxy in postinst. Seed first; apt keeps the local conffile.
+- name: Seed the chroot 3proxy config
+  become: true
+  tags: 3proxy_config
+  when: >-
+    not proxy_config.stat.exists or
+    (' /usr/local/3proxy/conf/3proxy.cfg ' ~ proxy_config.stat.checksum) in proxy_conffiles.stdout_lines
+  vars:
+    proxy_backup: >-
+      {{ query('first_found', {
+          'files': [inventory_dir ~ '/backup/' ~ inventory_hostname ~ '/3proxy.cfg'],
+          'skip': true
+      }) | first | default('') }}
+  block:
+  - file: dest=/usr/local/3proxy/conf state=directory mode=0750
+
+  - name: Restore 3proxy config from backup
+    copy: src='{{ proxy_backup }}' dest=/usr/local/3proxy/conf/3proxy.cfg mode=0640
+    diff: no
+    when: proxy_backup != ''
+    notify: restart 3proxy
+
+  - name: Install the default 3proxy config
+    template: src=3proxy.cfg dest=/usr/local/3proxy/conf/3proxy.cfg mode=0640
+    when: proxy_backup == ''
+    notify: restart 3proxy
+
+- name: Set up the chroot resolver files
+  become: true
+  tags: 3proxy_config
+  block:
+  - file: dest=/usr/local/3proxy/etc state=directory mode=0755
+    register: proxy_resolver_dir
+
+  - copy: src=/etc/{{ item }} dest=/usr/local/3proxy/etc/{{ item }} remote_src=yes follow=yes mode=0644
+    loop: [hosts, resolv.conf]
+    when: not (ansible_check_mode and proxy_resolver_dir is changed)
+
+- name: Install 3proxy from a Debian package
+  become: true
+  tags: 3proxy_install
+  vars:
+    proxy_deb_architectures:
+      amd64: x86_64
+      arm64: arm64
+      armhf: arm
+    proxy_deb_suffix: >-
+      {{ proxy_deb_architectures[proxy_arch.stdout] |
+         mandatory(msg='No upstream 3proxy .deb for this architecture; supply threeproxy_deb.') }}
+    proxy_deb_url: >-
+      {{ proxy_release.json.assets | selectattr('name', 'search', '\.' ~ proxy_deb_suffix ~ '\.deb$') |
+         map(attribute='browser_download_url') | first |
+         mandatory(msg='The latest 3proxy release has no matching .deb; supply threeproxy_deb.') }}
+  block:
+  - name: Read the Debian package architecture
+    command: dpkg --print-architecture
+    register: proxy_arch
+    changed_when: false
+    check_mode: no
+    when: threeproxy_deb is not defined
+
+  - name: Find the latest 3proxy GitHub release
+    uri: url=https://api.github.com/repos/3proxy/3proxy/releases/latest
+    register: proxy_release
+    check_mode: no
+    when: threeproxy_deb is not defined
+
+  - name: Install 3proxy
+    apt:
+      deb: '{{ threeproxy_deb if threeproxy_deb is defined else proxy_deb_url }}'
+      state: present
+      policy_rc_d: 101
+    register: proxy_package
+
+- name: Allow 3proxy to read its config inside the chroot
+  become: true
+  tags: 3proxy_config
+  when: not ansible_check_mode or proxy_config.stat.exists
+  block:
+  - file: dest={{ item }} state=directory group=proxy
+    loop: [/usr/local/3proxy, /usr/local/3proxy/conf]
+
+  - file: dest=/usr/local/3proxy/conf/3proxy.cfg group=proxy mode=0640
+
+- name: Enable and start 3proxy
+  become: true
+  service: name=3proxy enabled=yes state=started

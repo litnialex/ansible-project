@@ -8,18 +8,18 @@
 
 - hosts: kvm_servers
   vars:
-  - ansible_become: true
-  - name: newguestname
-  - disk: 5 #GiB
-  - ram: 1 #GiB
-  - cpu: 1
-  - os: debian
-  - os_version: trixie
-  - iface: ovs
-  - ip: dhcp
-  #- ip: 192.168.78.90/24
-  #- gateway: 192.168.78.1
-  #- vlan: 400
+    ansible_become: true
+    name: newguestname
+    disk: 5 #GiB
+    ram: 1 #GiB
+    cpu: 1
+    os: debian
+    os_version: trixie
+    iface: ovs
+    ip: dhcp
+    #ip: 192.168.78.90/24
+    #gateway: 192.168.78.1
+    #vlan: 400
 
   pre_tasks:
   - apt: update_cache=yes

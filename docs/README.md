@@ -5,6 +5,15 @@ Some roles are written from scratch (e.g. role *common*), others taken from [ans
 Most roles are written for managing hosts running Debian. 
 Role *common* also perfectly applies to Ubuntu xenial/yakkety and CentOS-7 hosts.
 
+## Role coding style
+
+Use [`roles/common`](../roles/common) as the style reference for roles maintained in this repository.
+
+- Start task files with `---` and keep related tasks together. Keep small roles in `tasks/main.yml`; use `import_tasks` for distinct subsystems or OS-specific task lists when a role grows.
+- Use short built-in module names (`apt`, `template`, `service`) and inline `key=value` arguments for straightforward calls. Use a YAML mapping when arguments are easier to read on separate lines, such as calls with several Jinja expressions.
+- Name tasks when their purpose isn't obvious from the module call. Keep qualifiers such as `when`, `loop`, `notify`, and `tags` on their own lines. Use role-prefixed tags for independently runnable parts of larger roles.
+- Keep config files in `templates/`, named after the target files without a `.j2` suffix. Use `defaults/main.yml` for overridable settings and `vars/os_<Family>.yml` for OS-specific values when needed.
+- For ongoing config management, use `notify` and a short handler name such as `restart ssh` so restarts follow actual config changes.
 
 ## Playbooks Description
 There are just a few playbooks.
@@ -83,5 +92,4 @@ Second part is already done for you, *example/group_vars/all* defines:
 domain: example.com
 ansible_ssh_host: ansible_ssh_host: "{{inventory_hostname}}.{{domain}}"
 ```
-
 

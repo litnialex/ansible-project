@@ -45,6 +45,7 @@
   become: true
   tags: 3proxy_config
   block:
+  - file: dest=/usr/local/3proxy/conf/counters.3cf owner=proxy group=proxy state=touch
   - file: dest=/usr/local/3proxy/etc state=directory mode=0755
     register: proxy_resolver_dir
 

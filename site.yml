@@ -121,6 +121,10 @@
   roles:
   - { role: docker, become: true, tags: docker }
 
+- hosts: 3proxy_servers
+  roles:
+  - { role: 3proxy, become: true, tags: 3proxy }
+
 - hosts: all_servers
   strategy: free
   roles:

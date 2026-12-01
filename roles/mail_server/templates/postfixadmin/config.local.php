@@ -1,5 +1,6 @@
 <?php
 $CONF['database_type'] = 'mysqli';
+$CONF['database_host'] = 'localhost';
 $CONF['database_user'] = '{{ postfix_db_user }}';
 $CONF['database_password'] = '{{ postfix_db_password }}';
 $CONF['database_name'] = '{{ postfix_db_name }}';

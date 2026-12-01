@@ -1,19 +1,36 @@
 ---
-- mysql_user: name={{ dovecot_db_user }} password={{ dovecot_db_password }} priv='{{ postfix_db_name }}.*:ALL'
+- mysql_user: name={{ dovecot_db_user }} password={{ dovecot_db_password }} priv='{{ postfix_db_name }}.*:ALL' login_unix_socket=/run/mysqld/mysqld.sock
 
 - file: dest=/etc/dovecot/sieve/before state=directory 
 - file: dest=/etc/dovecot/sieve/global state=directory 
 
-- template: dest=/etc/dovecot/ src='dovecot/{{ item }}'  backup=yes 
-  with_items:
-  - dovecot.conf
-  - quota-warning.py
-  - dovecot-sql.conf.ext
-  - dovecot-dict-sql.conf.ext
+- name: Install Dovecot private configuration
+  template:
+    src: dovecot/dovecot-private.conf
+    dest: /etc/dovecot/dovecot-private.conf
+    owner: root
+    group: root
+    mode: '0600'
+  no_log: true
+  diff: false
   notify: Restart dovecot
   tags: dovecotconf
 
-- file: dest=/etc/dovecot/quota-warning.py mode=0775
+- name: Install Dovecot configuration
+  template:
+    src: dovecot/dovecot.conf
+    dest: /etc/dovecot/dovecot.conf
+    owner: root
+    group: root
+    mode: '0644'
+    backup: true
+    validate: /usr/bin/doveconf -c %s -n
+  notify: Restart dovecot
+  tags: dovecotconf
+
+- template: dest=/etc/dovecot/quota-warning.py src=dovecot/quota-warning.py mode=0775 backup=yes
+  notify: Restart dovecot
+  tags: dovecotconf
 
 - template: dest=/etc/dovecot/sieve src=dovecot/sieve/default.sieve
   notify: Compile sieve default rule

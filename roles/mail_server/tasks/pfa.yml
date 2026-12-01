@@ -1,17 +1,74 @@
 ---
-#- get_url: dest=/tmp/postfixadmin.tgz url=https://sourceforge.net/projects/postfixadmin/files/latest/download
-#- file: dest=/opt/postfixadmin state=directory
-#- unarchive: dest=/opt/postfixadmin src=/tmp/postfixadmin.tgz copy=no
+- name: Check whether the mail database already has tables
+  community.mysql.mysql_query:
+    login_unix_socket: /run/mysqld/mysqld.sock
+    login_db: '{{ postfix_db_name }}'
+    query: SHOW TABLES
+  register: postfixadmin_tables
+  when: not ansible_check_mode
 
-- get_url: dest=~/ url="http://downloads.sourceforge.net/project/postfixadmin/postfixadmin/postfixadmin-{{ postfixadmin_version }}/postfixadmin_{{ postfixadmin_version }}-1_all.deb"
+- name: Require a schema version before upgrading an existing mail database
+  when: not ansible_check_mode and postfixadmin_tables.rowcount[0] > 0
+  block:
+    - name: Read the PostfixAdmin schema version
+      community.mysql.mysql_query:
+        login_unix_socket: /run/mysqld/mysqld.sock
+        login_db: '{{ postfix_db_name }}'
+        query: "SELECT value FROM config WHERE name = 'version' AND value REGEXP '^[1-9][0-9]*$'"
+      register: postfixadmin_version_row
 
-- apt: deb="~/postfixadmin_{{ postfixadmin_version }}-1_all.deb"
-  ignore_errors: true
+    - name: Refuse to upgrade an unversioned schema
+      assert:
+        that: postfixadmin_version_row.rowcount[0] == 1
+        fail_msg: The existing mail database has no valid PostfixAdmin schema version. Back it up and migrate it before running this role.
 
-- template: dest=/etc/postfixadmin/ src=postfixadmin/config.local.php backup=yes
+- name: Configure packaged PostfixAdmin
+  template:
+    src: postfixadmin/config.local.php
+    dest: /etc/postfixadmin/config.local.php
+    owner: root
+    group: www-data
+    mode: '0640'
+    backup: true
+    validate: php -l %s
+  no_log: true
+
+- name: Initialize or upgrade the packaged PostfixAdmin schema
+  command:
+    argv: [php, /usr/share/postfixadmin/public/upgrade.php]
+    chdir: /usr/share/postfixadmin/public
+  register: postfixadmin_schema
+  changed_when: "'Updating database:' in postfixadmin_schema.stdout"
+  failed_when: "postfixadmin_schema.rc != 0 or 'ERROR' in postfixadmin_schema.stdout"
+
+- name: Check for the initial PostfixAdmin administrator
+  community.mysql.mysql_query:
+    login_unix_socket: /run/mysqld/mysqld.sock
+    login_db: '{{ postfix_db_name }}'
+    query: SELECT username FROM admin WHERE username = %s
+    positional_args: ['{{ mail_admin }}']
+  register: mail_server_initial_admin
+  when: not ansible_check_mode
+
+- name: Create the initial PostfixAdmin administrator
+  ansible.builtin.command:
+    expand_argument_vars: false
+    argv:
+      - /usr/share/postfixadmin/scripts/postfixadmin-cli
+      - admin
+      - add
+      - '{{ mail_admin }}'
+      - --password
+      - '{{ mail_admin_password }}'
+      - --password2
+      - '{{ mail_admin_password }}'
+      - --superadmin
+      - '1'
+      - --active
+      - '1'
+  when: not ansible_check_mode and mail_server_initial_admin.rowcount[0] == 0
+  no_log: true
 
 - template: dest=/etc/postfixadmin/ src=postfixadmin/postfixadmin-mailbox-postdeletion.sh mode=0755
 
 - template: dest=/etc/sudoers.d/  src=sudoers.d/mail_server mode=0640
-
-- file: dest=/usr/share/postfixadmin/templates_c owner=www-data

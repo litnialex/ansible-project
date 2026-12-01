@@ -20,8 +20,9 @@
   loop: "{{ group_names }}"
   when: item in common_install_pkgs_groups
 - name: Install Server Basics host-specific
-  apt: name="{{ common_install_pkgs_host }}"
-  when: common_install_pkgs_host is defined
+  apt:
+    name: "{{ common_install_pkgs_host }}"
+  when: common_install_pkgs_host | length > 0
 
 #- name: Add Unattended Upgrade Configuration
 #  copy: src=50unattended-upgrades dest=/etc/apt/apt.conf.d/50unattended-upgrades owner=root group=root

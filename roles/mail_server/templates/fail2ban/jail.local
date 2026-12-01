@@ -8,15 +8,14 @@ ignoreip = {{ fail2ban_ignoreip }}
 
 [dovecot]
 enabled = true
+backend = auto
 logpath = {{ mail_log_dir }}/dovecot-info.log
 
 [roundcube-auth]
 enabled  = true
-logpath  = {{ mail_log_dir }}/mail.log
+backend  = systemd
 
 [postfix-sasl]
 enabled = true
 port     = smtp,ssmtp,submission
-filter   = postfix-sasl
-logpath  = {{ mail_log_dir }}/mail.log
-
+backend  = systemd

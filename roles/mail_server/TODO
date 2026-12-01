@@ -1,0 +1,5 @@
+Dec 02 00:38:57 trixmail.sarafan.site postfix/smtpd[22007]: error: open database /etc/postfix/sender_access.db: No such file or directory
+Dec 02 00:38:57 trixmail.sarafan.site postfix/smtpd[22007]: error: open database /etc/postfix/recipient_access.db: No such file or directory
+Dec 02 00:38:57 trixmail.sarafan.site postfix/smtpd[22007]: error: open database /etc/postfix/client_access.db: No such file or directory
+Dec 02 00:38:57 trixmail.sarafan.site postfix/smtpd[22007]: error: open database /etc/postfix/insiders_access.db: No such file or directory
+

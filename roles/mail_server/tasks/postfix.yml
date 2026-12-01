@@ -31,12 +31,8 @@
   - "mysql/*"
   notify: Check postfix and restart
 
-- mysql_db: name={{ postfix_db_name }} encoding=utf8 collation=utf8_bin
-  register: postfix_db_state
+- mysql_db: name={{ postfix_db_name }} encoding=utf8 collation=utf8_bin login_unix_socket=/run/mysqld/mysqld.sock
 
-- mysql_db: name={{ postfix_db_name }} state=import target=/etc/postfix/mysql/db_schema.sql
-  when: postfix_db_state.changed
-  
-- mysql_user: name={{ postfix_db_user }} password={{ postfix_db_password }} priv='{{ postfix_db_name }}.*:ALL'
+- mysql_user: name={{ postfix_db_user }} password={{ postfix_db_password }} priv='{{ postfix_db_name }}.*:ALL' login_unix_socket=/run/mysqld/mysqld.sock
 
 - template: dest=/etc/cron.d/ src=cron.d/postfix

@@ -51,7 +51,7 @@
 
 - name: Setup Server Environment
   lineinfile: dest='/etc/environment' line='{{ item.key }}={{ item.value }}' regexp='{{ item.key }}=.*' create=yes
-  with_dict: "{{ common_env | default('{}') }}"
+  with_dict: "{{ common_env }}"
   when: item.value != None
   tags: common_env
 

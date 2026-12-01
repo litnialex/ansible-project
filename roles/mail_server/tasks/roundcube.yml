@@ -1,26 +1,38 @@
 ---
-- git: dest={{ roundcube_path }} repo=https://github.com/roundcube/roundcubemail.git version=release-{{ roundcube_version }} force=no update={{roundcube_update | d('yes') }}
+- template: dest=/etc/nginx/sites-enabled/mail src=roundcube/nginx.conf backup=no
+  notify: Restart nginx
 
-- command: ./bin/install-jsdeps.sh chdir={{ roundcube_path }} creates=program/js/jquery.min.js
-  when:
-  - roundcube_version | version_compare('1.3', '>=')
+- mysql_db: name={{ roundcube_db_name }}  encoding=utf8 collation=utf8_bin login_unix_socket=/run/mysqld/mysqld.sock
 
-- mysql_db: name={{ roundcube_db_name }}  encoding=utf8 collation=utf8_bin
-  register: roundcube_db_state
+- name: Check whether the Roundcube database already has tables
+  community.mysql.mysql_query:
+    login_unix_socket: /run/mysqld/mysqld.sock
+    login_db: '{{ roundcube_db_name }}'
+    query: SHOW TABLES
+  register: roundcube_tables
+  when: not ansible_check_mode
 
-- mysql_db: name={{ roundcube_db_name }} state=import target='{{ roundcube_path }}/SQL/mysql.initial.sql'
-  when: roundcube_db_state.changed
+- name: Initialize the packaged Roundcube schema
+  community.mysql.mysql_db:
+    login_unix_socket: /run/mysqld/mysqld.sock
+    name: '{{ roundcube_db_name }}'
+    state: import
+    target: /usr/share/dbconfig-common/data/roundcube/install/mysql
+  when: not ansible_check_mode and roundcube_tables.rowcount[0] == 0
 
-- mysql_user: name={{ roundcube_db_user }} password={{ roundcube_db_password }} priv='{{ roundcube_db_name }}.*:ALL'
+- mysql_user: name={{ roundcube_db_user }} password={{ roundcube_db_password }} priv='{{ roundcube_db_name }}.*:ALL' login_unix_socket=/run/mysqld/mysqld.sock
+  no_log: true
 
-- template: dest={{ roundcube_path}}/config/config.inc.php src=roundcube/config.inc.php backup=yes
-
-- template: dest={{ roundcube_path}}/plugins/additional_message_headers/config.inc.php src=roundcube/additional_message_headers.config.inc.php backup=yes
-
-#- template: dest=/etc/nginx/sites-enabled/default src=roundcube/nginx.conf backup=yes
-#  notify: Restart nginx
-
-- patch: basedir={{ roundcube_path }} src=templates/roundcube/patch1.patch strip=0
+- name: Configure packaged Roundcube
+  template:
+    src: roundcube/config.inc.php
+    dest: /etc/roundcube/config.inc.php
+    owner: root
+    group: www-data
+    mode: '0640'
+    backup: true
+    validate: php -l %s
+  no_log: true
 
 - lineinfile: dest={{ php_fpm_path }} regexp='^upload_max_filesize.*' line='upload_max_filesize = 21M'
   tags: phpfpm

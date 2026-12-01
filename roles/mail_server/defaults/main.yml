@@ -2,6 +2,8 @@
 mail_root: /var/mail
 mail_log_dir: '{{ mail_root }}/log'
 mail_server_name: '{{ inventory_hostname }}.{{ domain }}'
+ssl_cert: '/etc/letsencrypt/live/{{ mail_server_name }}/fullchain.pem'
+ssl_key: '/etc/letsencrypt/live/{{ mail_server_name }}/privkey.pem'
 postfix_db_name: postfix
 postfix_db_user: postfix
 postfix_db_password: ChangeMe-CotDol3swo
@@ -9,9 +11,7 @@ postfix_main_cf:
   myhostname: '{{ mail_server_name }}'
   mydestination: $myhostname
   virtual_mailbox_base: '{{ mail_root }}'
-  smtpd_tls_cert_file: '/etc/pki/realms/{{ mail_server_name }}/default.pem'
-  smtpd_tls_key_file: '/etc/pki/realms/{{ mail_server_name }}/default.pem'
-  smtpd_milters: unix:/spamass/spamass.sock
+  smtpd_milters: inet:127.0.0.1:11332
   smtpd_recipient_restrictions: >-
     permit_mynetworks
       permit_sasl_authenticated
@@ -44,9 +44,7 @@ postfix_main_cf:
   smtp_destination_rate_delay: 1s
   smtp_extra_recipient_limit: 10
 
-roundcube_update: yes
-roundcube_version: 1.3
-roundcube_path: /opt/roundcube
+roundcube_path: /var/lib/roundcube/public_html
 roundcube_log_dir: /var/log/roundcube
 roundcube_smtp_log: true
 roundcube_log_logins: true
@@ -65,9 +63,7 @@ dovecot_db_user: dovecot
 dovecot_db_password: '{{ postfix_db_password }}'
 fail2ban_ignoreip: '127.0.0.1/8 192.168.0.0/16'
 
-postfixadmin_version: 3.1
+mail_admin: 'admin@{{ mail_server_name }}'
+mail_admin_password: '{{ lookup("password", inventory_dir + "/credentials/" + inventory_hostname + "/mail_admin length=32 chars=ascii_letters,digits") }}'
 postfixadmin_allow:
-- 10.0.0.0/8
-- 192.168.0.0/16
-
-spam_whitelist_to: []
+- 0.0.0.0/0

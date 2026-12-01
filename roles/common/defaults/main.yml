@@ -8,7 +8,7 @@ apt_download_limit: 10000
 common_sshd_options:
   LogLevel: INFO
   AcceptEnv: EDITOR
-common_env: "{}"
+common_env: {}
 
 common_root_alias: 'root@{{ domain }}'
 
@@ -17,7 +17,8 @@ common_sysctl:
 
 common_grub_defaults:
   GRUB_CMDLINE_LINUX_DEFAULT: 'console=tty {{ grub_cmdline_append | d() }}'
-  GRUB_TERMINAL: "console serial"
+  GRUB_TERMINAL_INPUT: "console serial"
+  GRUB_TERMINAL_OUTPUT: "console serial"
   GRUB_SERIAL_COMMAND: "serial --speed=38400 --unit=1 --word=8 --parity=no --stop=1"
 
 # list of modules to add into /etc/modules-load.d/90-ansible-common.conf
@@ -32,14 +33,14 @@ common_modprobe_conf:
 
 common_netlog_omit: False
 
-common_ntp_lines: "[]"
+common_ntp_lines: []
 
 common_rsync_enabled: False
 
 common_apt_backports: False
-common_install_pkgs_groups: "{}"
-common_install_pkgs_host: "[]"
-common_install_pkgs_distribution: "[]"
+common_install_pkgs_groups: {}
+common_install_pkgs_host: []
+common_install_pkgs_distribution: []
 common_install_pkgs:
 - apg
 - bc

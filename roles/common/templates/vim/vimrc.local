@@ -1,7 +1,7 @@
 set nocompatible        " Use Vim defaults (much better!)
 set ai                  " Always set auto-indenting on
 set history=50          " keep 50 lines of command history
-set nowrap
+set wrap
 set hlsearch
 set ignorecase
 set smartcase

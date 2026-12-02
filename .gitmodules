@@ -4,3 +4,6 @@
 [submodule "galaxy-roles/prometheus"]
 	path = galaxy-roles/prometheus
 	url = https://github.com/prometheus-community/ansible.git
+[submodule "galaxy-roles/certbot"]
+	path = galaxy-roles/certbot
+	url = https://github.com/geerlingguy/ansible-role-certbot.git

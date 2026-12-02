@@ -12,6 +12,7 @@ postfix_main_cf:
   mydestination: $myhostname
   virtual_mailbox_base: '{{ mail_root }}'
   smtpd_milters: inet:127.0.0.1:11332
+  # Disabled recipient restriction: reject_rbl_client bl.spamcop.net
   smtpd_recipient_restrictions: >-
     permit_mynetworks
       permit_sasl_authenticated
@@ -20,7 +21,6 @@ postfix_main_cf:
       check_recipient_access hash:/etc/postfix/recipient_access
       check_client_access hash:/etc/postfix/client_access
       reject_rbl_client zen.spamhaus.org
-      reject_rbl_client bl.spamcop.net
       reject_unknown_client_hostname
       reject_invalid_helo_hostname
       reject_non_fqdn_helo_hostname

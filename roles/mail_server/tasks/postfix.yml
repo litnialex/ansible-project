@@ -7,20 +7,22 @@
   notify: Check postfix and restart
   tags: postfixconf
  
-- template: dest=/etc/postfix/ src=postfix/tls_per_site backup=yes
-  notify: postmap tls_per_site
+- name: Install Postfix map sources
+  ansible.builtin.template:
+    src: 'postfix/{{ item }}'
+    dest: '/etc/postfix/{{ item }}'
+  loop: [sender_access, client_access, recipient_access, insiders_access]
+  register: postfix_map_sources
 
-- template: dest=/etc/postfix/ src=postfix/sender_access force=no
-  notify: postmap sender_access
-
-- template: dest=/etc/postfix/ src=postfix/client_access force=no
-  notify: postmap client_access
-
-- template: dest=/etc/postfix/ src=postfix/recipient_access force=no
-  notify: postmap recipient_access
-
-- template: dest=/etc/postfix/ src=postfix/insiders_access force=no
-  notify: postmap insiders_access
+- name: Compile changed or missing Postfix maps
+  ansible.builtin.command:
+    argv:
+      - postmap
+      - 'hash:/etc/postfix/{{ item.item }}'
+    creates: '{{ omit if item.changed else "/etc/postfix/" ~ item.item ~ ".db" }}'
+  loop: '{{ postfix_map_sources.results }}'
+  loop_control:
+    label: '{{ item.item }}'
 
 - template: dest=/etc/postfix/ src=postfix/header_checks.pcre backup=yes
 

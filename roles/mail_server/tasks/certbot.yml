@@ -1,0 +1,33 @@
+---
+# A certbot-only run skips the mail server package list.
+- name: Ensure the ssl-cert group is available
+  apt:
+    name: ssl-cert
+    state: present
+
+- name: Make new Let's Encrypt files inherit ssl-cert
+  file:
+    path: /etc/letsencrypt
+    state: directory
+    owner: root
+    group: ssl-cert
+    mode: '2755'
+
+- name: Ensure the Certbot post-hook directory exists
+  file:
+    path: /etc/letsencrypt/renewal-hooks/post
+    state: directory
+
+# Standalone issuance passes its own --post-hook, overriding cli.ini.
+- name: Install the certificate permissions post-hook
+  copy:
+    dest: /etc/letsencrypt/renewal-hooks/post/10-mail-server-certificate-permissions
+    owner: root
+    mode: '0750'
+    content: |
+      #!/bin/sh
+      exec chmod -R g+rX /etc/letsencrypt
+
+- name: Install and configure Certbot
+  import_role:
+    name: certbot

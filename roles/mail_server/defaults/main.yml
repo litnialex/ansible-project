@@ -8,6 +8,12 @@ postfix_db_name: postfix
 postfix_db_user: postfix
 postfix_db_password: ChangeMe-CotDol3swo
 postfix_main_cf:
+  compatibility_level: '3.6'
+  # Preserve the SMTP policy defaults from compatibility level 0.
+  mynetworks_style: subnet
+  relay_domains: $mydestination
+  smtpd_relay_before_recipient_restrictions: 'no'
+  smtputf8_enable: 'no'
   myhostname: '{{ mail_server_name }}'
   mydestination: $myhostname
   virtual_mailbox_base: '{{ mail_root }}'

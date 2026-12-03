@@ -40,6 +40,5 @@ mail_server_pkgs:
 - roundcube-mysql
 - roundcube-plugins
 - rspamd
-- ssl-cert
 - sudo
 - xfsprogs

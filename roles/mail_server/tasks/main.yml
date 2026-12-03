@@ -1,7 +1,4 @@
 ---
-- import_tasks: certbot.yml
-  tags: certbot
-
 - name: Include Distribution version specific variables
   include_vars: "{{ ansible_distribution }}-{{ ansible_distribution_release }}.yml"
   tags: [postfix, dovecot, roundcube, pfa, fail2ban, phpfpm]

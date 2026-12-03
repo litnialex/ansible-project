@@ -1,7 +1,7 @@
 ansible.cfg
 galaxy-roles/
 private/
-vars/
+/vars/
 
 # Commonly excluded files
 *.pyc

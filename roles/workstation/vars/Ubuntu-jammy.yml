@@ -1,0 +1,36 @@
+---
+workstation_desktop: >-
+  ubuntu-mate-desktop mate-desktop-environment-extra
+  language-pack-ru language-pack-gnome-ru 
+
+
+#  gnome-getting-started-docs-ru
+#  caja-image-converter caja-share mate-user-share galculator
+
+workstation_apps: >-
+  anki dia evince firefox gedit gimp git gnucash gparted gthumb libreoffice-calc
+  libreoffice-writer linphone openvpn pdftk xsane putty putty-tools rar rdesktop
+  recordmydesktop rfkill sox sweep vlc wireshark workrave xserver-xorg-video-all mtr
+  mlocate mplayer
+
+
+#  anki aspell-en blueman bluetooth chromium-browser dconf-editor dia dictionaries-common
+#  evince firefox firefox-locale-ru gedit gimp git gnucash gparted gthumb 
+#  hunspell-en-us hunspell-ru hyphen-en-us imagemagick jxplorer libreoffice-calc
+#  libreoffice-draw libreoffice-help-en-us libreoffice-help-ru libreoffice-impress
+#  libreoffice-l10n-ru libreoffice-math libreoffice-pdfimport libreoffice-writer
+#  linphone openvpn pavucontrol pdftk  pidgin sane xsane 
+#  putty putty-tools rar rdesktop recordmydesktop resolvconf rfkill s3cmd  sox 
+#  sweep vlc wireshark workrave x11vnc x264 xserver-xorg-video-all
+#  xtightvncviewer debian-faq-ru aspell-ru  mythes-ru fonts-liberation mtr nfs-common
+#  mlocate mplayer gddrescue
+#
+workstation_apps_printer: >-
+  cups cups-ppdc cups-client hplip hplip-data
+  printer-driver-hpcups printer-driver-hpijs printer-driver-min12xxw
+  printer-driver-pnm2ppa printer-driver-postscript-hp printer-driver-ptouch
+  printer-driver-pxljr printer-driver-sag-gdi printer-driver-splix
+  printer-driver-foo2zjs printer-driver-gutenprint
+
+
+workstation_apps_python: ipython3 python3-pip

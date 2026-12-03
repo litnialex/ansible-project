@@ -7,3 +7,6 @@
 [submodule "galaxy-roles/certbot"]
 	path = galaxy-roles/certbot
 	url = https://github.com/geerlingguy/ansible-role-certbot.git
+[submodule "galaxy-roles/redis"]
+	path = galaxy-roles/redis
+	url = https://github.com/geerlingguy/ansible-role-redis

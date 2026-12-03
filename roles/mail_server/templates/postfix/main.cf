@@ -23,10 +23,8 @@ append_dot_mydomain = no
 readme_directory = no
 
 # TLS parameters
-smtp_use_tls = yes
 smtp_tls_CApath = /etc/ssl/certs
 smtp_tls_note_starttls_offer = yes
-smtpd_use_tls = yes
 smtpd_tls_cert_file = {{ ssl_cert }}
 smtpd_tls_key_file = {{ ssl_key }}
 smtpd_tls_loglevel = 1

@@ -15,10 +15,6 @@
 
 - apt: state=present pkg={{ mail_server_pkgs }}
  
-- user: name=www-data groups=ssl-cert append=yes
-- user: name=dovecot groups=ssl-cert append=yes
-- user: name=postfix groups=ssl-cert append=yes
-
 - lineinfile: dest=/etc/hosts regexp='127.0.0.1 {{ mail_server_name }}' line='127.0.0.1 {{ mail_server_name }}'
   when:  ansible_ssh_host != mail_server_name
 

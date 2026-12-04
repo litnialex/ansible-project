@@ -49,6 +49,7 @@ postfix_main_cf:
   smtp_destination_concurrency_limit: 2
   smtp_destination_rate_delay: 1s
   smtp_extra_recipient_limit: 10
+  smtp_tls_security_level: may
 
 roundcube_path: /var/lib/roundcube/public_html
 roundcube_log_dir: /var/log/roundcube

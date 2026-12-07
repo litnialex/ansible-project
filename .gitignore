@@ -1,6 +1,6 @@
-ansible.cfg
-galaxy-roles/
-private/
+/ansible.cfg
+/galaxy-roles/
+/private/
 /vars/
 
 # Commonly excluded files

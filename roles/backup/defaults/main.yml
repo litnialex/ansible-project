@@ -1,4 +1,7 @@
 ---
+# each host or group can (re)define this var to additionally include paths into backup
+backup_folders: []
+
 backup_rsync_opts:
 - "--exclude=*.wav"
 - "--exclude=*.sln*"
@@ -49,9 +52,5 @@ backup_src_groups:
   - /etc/moin
   docker_servers:
   - /etc/docker
-
-backup_src_hosts:
-  somehostnameinventoryname:
-  - /a/path/to/backup
 
 backup_skip: False

@@ -17,22 +17,16 @@
         password: '{{ root_password }}'
         update_password: on_create
       tags: vpupkin
-    - copy: src="{{ inventory_dir }}/credentials/ssh_pubkeys/vpupkin" dest=/etc/ssh/keys/
+    - copy: src="{{ inventory_dir }}/credentials/ssh_pubkeys/vpupkin" dest=/etc/ssh/keys/ mode=600 owner=spetrov
       tags: vpupkin
 
-- hosts: clone1:jira:goldproxy:jira2
+- hosts: jira:goldproxy
   tasks:
   - user: name=spetrov uid=2004 group=adm home=/home/spetrov groups=sudo
     tags: spetrov
-  - copy: src="{{ inventory_dir }}/credentials/ssh_pubkeys/spetrov" dest=/etc/ssh/keys/
+  - copy: src="{{ inventory_dir }}/credentials/ssh_pubkeys/spetrov" dest=/etc/ssh/keys/ mode=600 owner=spetrov
     tags: spetrov
 
-- hosts: main:main2:sandbox
-  tasks:
-  - user: name=svoronin uid=2006 group=adm home=/home/svoronin shell=/bin/bash groups=sudo
-    tags: svoronin
-  - copy: src="{{ inventory_dir }}/credentials/ssh_pubkeys/svoronin" dest=/etc/ssh/keys/
-    tags: svoronin
 
 ########## Superuser Becoming Rules ###############
 - hosts: main:clfw01:clfw02:utm:mail:goldproxy
@@ -55,5 +49,5 @@
 - hosts: breeze
   tasks:
     - user: name=nagios uid=1001 group=nagios
-    - copy: src="{{ inventory_dir }}/credentials/ssh_pubkeys/nagios" dest=/etc/ssh/keys/
+    - copy: src="{{ inventory_dir }}/credentials/ssh_pubkeys/nagios" dest=/etc/ssh/keys/ mode=600 owner=nagios
 

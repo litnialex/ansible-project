@@ -1,9 +1,9 @@
 ---
 - name: Create SSH Keys Dir
-  file: dest=/etc/ssh/keys/ state=directory
+  file: dest=/etc/ssh/keys/ state=directory mode=641
 
 - name: SSH Copy Root Key
-  copy: dest=/etc/ssh/keys/root content='{{ root_pubkey }}@{{ domain }}\n'
+  copy: dest=/etc/ssh/keys/root content='{{ root_pubkey }}@{{ domain }}\n' mode=600
 
 - name: SSH Server Config File
   template: src=ssh/sshd_config dest=/etc/ssh/sshd_config validate='sshd -t -f %s' backup=yes

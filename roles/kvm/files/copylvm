@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# copylvm - copy an LVM logical volume to a remote host over the network.
+#
+# Usage: copylvm /dev/VG/LV [user@]host [port]
+#
+# Creates an LV with the same VG name, LV name and size on the remote host
+# (via ssh), starts `nc -l | dd` there, snapshots the local LV and streams
+# the snapshot with `dd | nc`. The snapshot is removed afterwards.
+# Data goes over plain TCP (unencrypted); ssh is only used for control.
+# Run as root on both sides (or ssh as root).
+#
+# Override netcat flavours if needed, e.g. for ncat:
+#   NC_LISTEN="ncat -l" NC_SEND="ncat --send-only" copylvm ...
+set -euo pipefail
+
+SRC=${1:?usage: copylvm /dev/VG/LV [user@]host [port]}
+REMOTE=${2:?usage: copylvm /dev/VG/LV [user@]host [port]}
+PORT=${3:-9999}
+BS=${BS:-16M}
+NC_LISTEN=${NC_LISTEN:-nc -N -l -p}   # remote listener, port is appended
+NC_SEND=${NC_SEND:-nc -q 1}        # local sender, host and port are appended
+SNAP_SIZE=${SNAP_SIZE:-20%ORIGIN}  # COW space for the snapshot (lvcreate -l)
+
+HOST=${REMOTE#*@}                  # strip user@ for the nc connection
+
+[[ -b $SRC ]] || { echo "not a block device: $SRC" >&2; exit 1; }
+
+read -r VG LV SIZE ATTR < <(lvs --noheadings --units b --nosuffix \
+    -o vg_name,lv_name,lv_size,lv_attr "$SRC")
+[[ -n ${VG:-} && -n ${LV:-} ]] || { echo "not an LVM volume: $SRC" >&2; exit 1; }
+
+[[ ${ATTR:0:1} == s ]] && { echo "source is itself a snapshot: $SRC" >&2; exit 1; }
+
+echo "Source: /dev/$VG/$LV, $SIZE bytes -> $REMOTE:/dev/$VG/$LV (port $PORT)"
+
+# Create the same-named, same-sized LV remotely; refuse to touch an existing one.
+ssh "$REMOTE" bash -s -- "$VG" "$LV" "$SIZE" <<'EOF'
+set -euo pipefail
+vg=$1 lv=$2 size=$3
+vgs "$vg" >/dev/null 2>&1 || { echo "remote: VG $vg does not exist" >&2; exit 1; }
+if lvs "$vg/$lv" >/dev/null 2>&1; then
+    echo "remote: $vg/$lv already exists, refusing to overwrite" >&2; exit 1
+fi
+lvcreate -y -W n -n "$lv" -L "${size}b" "$vg"
+EOF
+
+# Start the receiver in a detached tmux session on the remote host.
+# Watch it with: ssh -t REMOTE tmux attach -t copylvm
+recv="$NC_LISTEN $PORT | dd of=/dev/$VG/$LV bs=$BS iflag=fullblock conv=fsync status=progress"
+ssh "$REMOTE" "tmux new-session -d -s copylvm $(printf %q "$recv")"
+
+read -rp 'ready to start, press enter'
+
+# Snapshot the source so the copy is consistent while the LV stays in use.
+SNAP="${LV}_copylvm_snap"
+lvcreate -s -n "$SNAP" -l "$SNAP_SIZE" "$VG/$LV"
+trap 'lvremove -f "$VG/$SNAP"' EXIT
+
+dd if="/dev/$VG/$SNAP" bs="$BS" status=progress | $NC_SEND "$HOST" "$PORT"

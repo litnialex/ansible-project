@@ -3,4 +3,6 @@
 - apt: name=openvswitch-switch
   when: kvm_use_vswitch
 
+- copy: dest=/usr/local/bin src=copylvm mode='a+x'
+  tags: this
 #- template: dest=/etc/libvirt/qemu/networks/ src=ovs-network.xml mode=600 owner=root group=root

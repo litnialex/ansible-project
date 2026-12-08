@@ -5,7 +5,7 @@ debootstrap_hostname: debootstrapped
 debootstrap_domain: "{{ domain }}"
 debootstrap_path: /mnt/newroot
 debootstrap_os: debian
-debootstrap_os_version: bookworm
+debootstrap_os_version: trixie
 debootstrap_args: ''
 debootstrap_common_pkgs:
 - lsb-release

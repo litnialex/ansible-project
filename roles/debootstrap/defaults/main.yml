@@ -7,13 +7,23 @@ debootstrap_path: /mnt/newroot
 debootstrap_os: debian
 debootstrap_os_version: trixie
 debootstrap_args: ''
+# UEFI boot: installs grub-efi instead of grub-pc and puts grub on the ESP,
+# which must already be formatted as vfat (debootstrap_efi_partition: /dev/sdXN)
+debootstrap_uefi: false
+debootstrap_efi_partition: ''
+debootstrap_efi_pkgs:
+- grub-efi-amd64
+- grub-efi-amd64-signed
+- shim-signed
+- efibootmgr
+- dosfstools
+debootstrap_boot_pkgs: "{{ debootstrap_efi_pkgs if debootstrap_uefi | bool else ['grub-pc'] }}"
 debootstrap_common_pkgs:
 - lsb-release
 - dbus
 - debootstrap
   #- dnsutils # Couldn't find these debs: dnsutils" (debian trixie)
 - file
-- grub-pc
 - ifenslave
 - isc-dhcp-client
 - less

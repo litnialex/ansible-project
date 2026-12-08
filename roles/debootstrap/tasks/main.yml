@@ -51,9 +51,63 @@
 - name: SSH Copy Root Key
   copy: dest='{{ debootstrap_path }}/root/.ssh/authorized_keys' content='{{ root_pubkey }}\n' mode=0600
 
+- name: Get ESP UUID
+  command: blkid -s UUID -o value {{ debootstrap_efi_partition }}
+  register: debootstrap_efi_uuid
+  changed_when: false
+  when: debootstrap_uefi | bool
+
 - name: Create /etc/fstab
-  copy: dest='{{ debootstrap_path }}/etc/fstab' content='/dev/root / auto defaults 0 1\n'
+  copy:
+    dest: '{{ debootstrap_path }}/etc/fstab'
+    content: |
+      /dev/root / auto defaults 0 1
+      {% if debootstrap_uefi | bool %}
+      UUID={{ debootstrap_efi_uuid.stdout }} /boot/efi vfat umask=0077 0 1
+      {% endif %}
 
 - name: Create /etc/resolv.conf
   copy: dest='{{ debootstrap_path }}/etc/' src=/etc/resolv.conf remote_src=yes
+
+- name: Install grub for UEFI boot
+  when: debootstrap_uefi | bool
+  block:
+  - name: Check whether the host booted with UEFI (allows writing NVRAM boot entries)
+    stat: path=/sys/firmware/efi/efivars
+    register: debootstrap_host_efi
+
+  - name: Mount ESP and kernel filesystems into the new root
+    shell:
+      cmd: |
+        set -e
+        mkdir -p {{ debootstrap_path }}/boot/efi
+        mountpoint -q {{ debootstrap_path }}/boot/efi || mount {{ debootstrap_efi_partition }} {{ debootstrap_path }}/boot/efi
+        for d in dev proc sys run; do
+          if ! mountpoint -q {{ debootstrap_path }}/$d; then
+            mount --rbind /$d {{ debootstrap_path }}/$d
+            # slave copy: unmounting it later must not propagate to host mounts
+            mount --make-rslave {{ debootstrap_path }}/$d
+          fi
+        done
+
+  # The removable path (EFI/BOOT/BOOTX64.EFI) boots without an NVRAM entry,
+  # e.g. when installing from a host that runs in legacy BIOS mode
+  - name: Install grub to the ESP
+    shell:
+      cmd: |
+        set -e
+        echo 'grub-efi-amd64 grub2/force_efi_extra_removable boolean true' | chroot {{ debootstrap_path }} debconf-set-selections
+        chroot {{ debootstrap_path }} grub-install --target=x86_64-efi --efi-directory=/boot/efi {{ '' if debootstrap_host_efi.stat.exists else '--no-nvram' }}
+        chroot {{ debootstrap_path }} grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
+        chroot {{ debootstrap_path }} update-initramfs -u -k all
+        chroot {{ debootstrap_path }} update-grub
+
+  always:
+  - name: Unmount ESP and kernel filesystems from the new root
+    shell:
+      cmd: |
+        for d in run sys proc dev boot/efi; do
+          mountpoint -q {{ debootstrap_path }}/$d && umount -R {{ debootstrap_path }}/$d
+        done
+        true
 

@@ -20,3 +20,8 @@
     rsync_opts: '{{ backup_rsync_opts }}'
   loop: "{{ backup_folders }}"
   when: backup_folders is defined
+
+# runs only with an explicit '-t restore'; the inherited 'backup' tag must not trigger it
+- import_tasks: restore.yml
+  tags: restore
+  when: "'restore' in ansible_run_tags"

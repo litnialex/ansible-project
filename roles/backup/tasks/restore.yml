@@ -1,0 +1,23 @@
+---
+# Reverse of backup: push {{ backup_dest }}/<host>/<basename> back to its original path.
+# Set restore_from to restore another host's backup onto this host.
+- name: Restoring files from backup
+  synchronize:
+    src: '{{ backup_dest }}/{{ restore_from | d(inventory_hostname) }}/{{ path | basename }}'
+    dest: '{{ path | dirname }}/'
+    mode: push
+    copy_links: no
+    rsync_path: "sudo rsync"
+    # existing files keep their owner and mode, only content is rewritten in place;
+    # new files are created by root with the backed-up mode plus a+r
+    owner: no
+    group: no
+    perms: no
+    delay_updates: no
+    rsync_opts: "{{ backup_rsync_opts + ['--inplace', '--chmod=a+r'] }}"
+  vars:
+    path: "{{ item | regex_replace('/+$', '') }}"
+  loop: >-
+    {{ (backup_src_groups | dict2items | selectattr('key', 'in', group_names)
+        | map(attribute='value') | flatten) + backup_folders }}
+  when: (backup_dest ~ '/' ~ restore_from | d(inventory_hostname) ~ '/' ~ path | basename) is exists

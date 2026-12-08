@@ -16,29 +16,45 @@
 - lineinfile: dest=/etc/sudoers regexp='^%sudo.*' line='%sudo ALL=(ALL:ALL) ALL' #remove NOPASSWD
 - copy: dest=/etc/ssh/keys/{{ workstation_user }} content='{{ root_pubkey }}@{{ domain }}\n'
 - lineinfile: dest='/etc/security/limits.d/{{ workstation_user }}.conf' line='{{ workstation_user }} - nofile 10000' mode=644 create=yes
-- lineinfile:
-    dest: /etc/pulse/default.pa
-    line: "load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1"
-- lineinfile:
-    dest: /etc/pulse/daemon.conf
-    line: "{{ item }}"
-  loop:
-    - "high-priority = yes"
-    - "nice-level = -11"
-    - "realtime-scheduling = yes"
-    - "realtime-priority = 5"
-    - "flat-volumes = no"
-    - "resample-method = speex-float-1"
-    - "default-sample-rate = 48000"
+- block:
+  - lineinfile:
+      dest: /etc/pulse/default.pa
+      line: "load-module module-native-protocol-tcp auth-ip-acl=127.0.0.1"
+  - lineinfile:
+      dest: /etc/pulse/daemon.conf
+      line: "{{ item }}"
+    loop:
+      - "high-priority = yes"
+      - "nice-level = -11"
+      - "realtime-scheduling = yes"
+      - "realtime-priority = 5"
+      - "flat-volumes = no"
+      - "resample-method = speex-float-1"
+      - "default-sample-rate = 48000"
+  when: workstation_audio == 'pulseaudio'
+  tags: workstation_pulse
+
+# PipeWire defaults already match the pulseaudio tuning above (48kHz, rtkit, no flat volumes)
+- name: PipeWire pulse server also listens on localhost TCP
+  block:
+  - file: dest=/etc/pipewire/pipewire-pulse.conf.d state=directory
+  - copy:
+      dest: /etc/pipewire/pipewire-pulse.conf.d/50-tcp-localhost.conf
+      content: |
+        # {{ ansible_managed }}
+        pulse.properties = {
+            server.address = [ "unix:native" "tcp:127.0.0.1:4713" ]
+        }
+  when: workstation_audio == 'pipewire'
   tags: workstation_pulse
 
 - block:
-  - command: gsettings set org.mate.peripherals-keyboard-xkb.indicator show-flags "true"
-  - command: gsettings set org.mate.power-manager sleep-display-battery 3600
-  - command: gsettings set org.mate.power-manager sleep-display-ac 3600
-  - command: gsettings set org.mate.power-manager idle-dim-ac false
-  - command: gsettings set org.mate.power-manager sleep-computer-ac 7200
-  - command: gsettings set org.mate.power-manager idle-dim-battery false
+  - command: dbus-run-session -- gsettings set org.mate.peripherals-keyboard-xkb.indicator show-flags "true"
+  - command: dbus-run-session -- gsettings set org.mate.power-manager sleep-display-battery 3600
+  - command: dbus-run-session -- gsettings set org.mate.power-manager sleep-display-ac 3600
+  - command: dbus-run-session -- gsettings set org.mate.power-manager idle-dim-ac false
+  - command: dbus-run-session -- gsettings set org.mate.power-manager sleep-computer-ac 7200
+  - command: dbus-run-session -- gsettings set org.mate.power-manager idle-dim-battery false
   - file: dest=/home/{{ workstation_user }}/.icons/flags state=directory
   - copy: src=files/flags/ dest=/home/{{ workstation_user }}/.icons/flags/
   become_user: '{{ workstation_user }}'

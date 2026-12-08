@@ -1,0 +1,23 @@
+---
+# 26.04 sound server is PipeWire, /etc/pulse is gone
+workstation_audio: pipewire
+
+workstation_desktop: >-
+  ubuntu-mate-desktop mate-desktop-environment-extra
+  language-pack-ru language-pack-gnome-ru pipewire-pulse
+
+# dropped from 26.04: anki linphone sweep; mlocate replaced by plocate
+workstation_apps: >-
+  dia evince firefox gedit gimp git gnucash gparted gthumb libreoffice-calc
+  libreoffice-writer openvpn pdftk-java xsane putty putty-tools rar rdesktop
+  recordmydesktop rfkill sox vlc wireshark workrave xserver-xorg-video-all mtr
+  plocate mplayer
+
+workstation_apps_printer: >-
+  cups cups-ppdc cups-client hplip hplip-data
+  printer-driver-hpcups printer-driver-hpijs printer-driver-min12xxw
+  printer-driver-pnm2ppa printer-driver-postscript-hp printer-driver-ptouch
+  printer-driver-pxljr printer-driver-sag-gdi printer-driver-splix
+  printer-driver-foo2zjs printer-driver-gutenprint
+
+workstation_apps_python: ipython3 python3-pip

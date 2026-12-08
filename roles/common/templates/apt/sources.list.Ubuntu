@@ -2,4 +2,6 @@
 deb {{ preffered_mirror }}/ubuntu {{ ansible_distribution_release }} main restricted universe multiverse
 deb {{ preffered_mirror }}/ubuntu {{ ansible_distribution_release }}-updates main restricted universe multiverse
 deb http://security.ubuntu.com/ubuntu {{ ansible_distribution_release }}-security main restricted universe multiverse
+{% if ansible_distribution_major_version | int < 24 %}
 deb http://archive.canonical.com/ {{ ansible_distribution_release }} partner
+{% endif %}

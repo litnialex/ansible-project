@@ -21,3 +21,13 @@
     {{ (backup_src_groups | dict2items | selectattr('key', 'in', group_names)
         | map(attribute='value') | flatten) + backup_folders }}
   when: (backup_dest ~ '/' ~ restore_from | d(inventory_hostname) ~ '/' ~ path | basename) is exists
+
+# cron ignores a user crontab unless that user owns it and its mode is 0600
+- name: Fixing owner and mode of restored crontabs
+  file:
+    path: '/var/spool/cron/crontabs/{{ item | basename }}'
+    owner: '{{ item | basename }}'
+    group: crontab
+    mode: '0600'
+  become: yes
+  with_fileglob: "{{ backup_dest }}/{{ restore_from | d(inventory_hostname) }}/crontabs/*"

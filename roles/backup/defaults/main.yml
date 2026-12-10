@@ -21,7 +21,7 @@ backup_src_groups:
   - /etc/network/interfaces
   - /etc/fstab
   - /etc/rc.local
-  - /etc/cron.d
+  - /var/spool/cron/crontabs
   fw_servers:
   - /etc/network/fw
   - /etc/keepalived

@@ -1,5 +1,5 @@
 [defaults]
-interpreter_python = auto
+interpreter_python = auto_silent
 playbook_dir = ~/ansible-project
 roles_path = ~/ansible-project/roles:~/ansible-project/galaxy-roles
 inventory = {{CWD}}/inventory

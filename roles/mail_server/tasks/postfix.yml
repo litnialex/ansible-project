@@ -37,4 +37,10 @@
 
 - mysql_user: name={{ postfix_db_user }} password={{ postfix_db_password }} priv='{{ postfix_db_name }}.*:ALL' login_unix_socket=/run/mysqld/mysqld.sock
 
-- template: dest=/etc/cron.d/ src=cron.d/postfix
+- cron: name="dump postfix db" minute=18 hour=21 weekday=fri job="umask 077; mysqldump {{ postfix_db_name }} --skip-comments --skip-extended-insert --no-create-info --ignore-table={{ postfix_db_name }}.quota2 --ignore-table={{ postfix_db_name }}.log --result-file=/etc/postfix/{{ postfix_db_name }}_dump.sql"
+
+- cron: name="dump roundcube db" minute=40 hour=21 weekday=fri job="umask 077; mysqldump {{ roundcube_db_name }} --skip-comments --skip-extended-insert --no-create-info --ignore-table={{ roundcube_db_name }}.session --result-file=/etc/postfix/roundcube_data.sql"
+
+- cron: name="reload postfix" special_time=weekly job="sleep 2m && systemctl reload postfix"
+
+- cron: name="reload nginx" special_time=weekly job="sleep 2m && systemctl reload nginx"

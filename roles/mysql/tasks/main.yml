@@ -12,6 +12,6 @@
 - template: dest=/etc/mysql/my.cnf src=my.cnf backup=yes
   notify: restart mysql
 
-- template: dest=/etc/cron.d/mysqldump src=cronfile
+- cron: name=mysqldump minute=14 hour=06 weekday=sat job="mysqldump --skip-extended-insert --skip-comments --events --all-databases --result-file=/var/lib/mysqldump.sql && gzip -f /var/lib/mysqldump.sql"
 
 - file: dest=/root/.my.cnf src=/etc/mysql/debian.cnf state=link

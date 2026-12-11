@@ -37,4 +37,4 @@
 
 - template: dest=/etc/logrotate.d/ src=logrotate.d/dovecot
 
-- template: dest=/etc/cron.d/ src=cron.d/dovecot
+- cron: name="reload dovecot" special_time=weekly job="sleep 2m && systemctl reload dovecot"

@@ -40,7 +40,13 @@
 
 - template: dest={{ moinmoin_data_dir }} src=wikiexport.sh mode=755
 
-- template: dest=/etc/cron.d/moinmoin src=crontab
+- cron:
+    name: wikiexport
+    user: moinmoin
+    minute: 19
+    hour: 19
+    weekday: fri
+    job: "{% for w in moinmoin_farm %}{{ moinmoin_data_dir }}/wikiexport.sh {{ w.name }}{{ '' if loop.last else '; ' }}{% endfor %}"
 
 - user: name='{{ ansible_env.SUDO_USER }}' append=yes groups=moinmoin
 

@@ -6,6 +6,18 @@
 - apt: name={{ workstation_desktop.split() | union(workstation_apps.split()) | union(workstation_apps_printer.split()) | union(workstation_apps_python.split()) }}
   tags: workstation_pkgs
 
+# apt-daily timers and update-notifier both obey APT::Periodic; 99- overrides 10periodic/20auto-upgrades
+- name: Disable regular check for updates
+  copy:
+    dest: /etc/apt/apt.conf.d/99-ansible-no-periodic
+    content: |
+      // {{ ansible_managed }}
+      APT::Periodic::Update-Package-Lists "0";
+      APT::Periodic::Download-Upgradeable-Packages "0";
+      APT::Periodic::Unattended-Upgrade "0";
+      APT::Periodic::AutocleanInterval "0";
+  tags: workstation_updates
+
 - template: src=crypttab dest=/etc/
 - lineinfile: dest=/etc/fstab line="/dev/mapper/home /home auto defaults,discard,nofail,x-systemd.device-timeout=25 0 2"
   when: workstation_crypt_home is defined

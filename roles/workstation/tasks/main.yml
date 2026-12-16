@@ -47,16 +47,21 @@
   tags: workstation_pulse
 
 # PipeWire defaults already match the pulseaudio tuning above (48kHz, rtkit, no flat volumes)
+# Per-user config: in /etc the lightdm greeter's pipewire-pulse grabs 4713 first,
+# and mate-settings-daemon then spins at 100% CPU reconnecting to PULSE_SERVER=127.0.0.1
 - name: PipeWire pulse server also listens on localhost TCP
   block:
-  - file: dest=/etc/pipewire/pipewire-pulse.conf.d state=directory
-  - copy:
-      dest: /etc/pipewire/pipewire-pulse.conf.d/50-tcp-localhost.conf
-      content: |
-        # {{ ansible_managed }}
-        pulse.properties = {
-            server.address = [ "unix:native" "tcp:127.0.0.1:4713" ]
-        }
+  - file: dest=/etc/pipewire/pipewire-pulse.conf.d/50-tcp-localhost.conf state=absent
+  - block:
+    - file: dest=/home/{{ workstation_user }}/.config/pipewire/pipewire-pulse.conf.d state=directory
+    - copy:
+        dest: /home/{{ workstation_user }}/.config/pipewire/pipewire-pulse.conf.d/50-tcp-localhost.conf
+        content: |
+          # {{ ansible_managed }}
+          pulse.properties = {
+              server.address = [ "unix:native" "tcp:127.0.0.1:4713" ]
+          }
+    become_user: '{{ workstation_user }}'
   when: workstation_audio == 'pipewire'
   tags: workstation_pulse
 

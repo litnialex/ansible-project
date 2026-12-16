@@ -18,6 +18,13 @@
       APT::Periodic::AutocleanInterval "0";
   tags: workstation_updates
 
+# apport prompts "System program problem detected" at every login until a crash report is sent
+- name: Disable apport crash reporting
+  block:
+  - lineinfile: dest=/etc/default/apport regexp='^enabled=' line='enabled=0'
+  - service: name=apport enabled=no state=stopped
+  tags: workstation_apport
+
 - template: src=crypttab dest=/etc/
 - lineinfile: dest=/etc/fstab line="/dev/mapper/home /home auto defaults,discard,nofail,x-systemd.device-timeout=25 0 2"
   when: workstation_crypt_home is defined

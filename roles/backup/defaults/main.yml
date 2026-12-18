@@ -52,5 +52,7 @@ backup_src_groups:
   - /etc/moin
   docker_servers:
   - /etc/docker
+  proxy_servers:
+  - /usr/local/3proxy/conf
 
 backup_skip: False

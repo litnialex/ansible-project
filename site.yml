@@ -12,6 +12,12 @@
       run_nagios_client: true
     tags: nrpe
     when: "'nagios_servers' in groups"
+  - import_role:
+      name: bacula-fd
+    vars:
+      ansible_become: true
+    tags: bacula
+    when: bacula_fileset_include | default([]) | length > 0
   roles:
   - { role: common, become: true, tags: common }
 

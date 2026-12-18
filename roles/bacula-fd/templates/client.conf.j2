@@ -1,0 +1,23 @@
+Client {
+  Name = {{ inventory_hostname }}
+  Address = {{ inventory_hostname }}.{{ domain }}
+  FDPort = 9102
+  Catalog = MyCatalog
+  Password = {{ bacula_fd_password }}
+  File Retention = 32 days
+  Job Retention = 40 days
+  AutoPrune = yes
+  Maximum Concurrent Jobs = 3
+  {% for key, value in bacula_client | dictsort %}
+  {{ key }} = {{ value }}
+  {%- endfor %}
+}
+
+Job {
+  Name = job-{{ inventory_hostname }}
+  JobDefs = DefaultFileJob
+  Client = {{ inventory_hostname }}
+  {% for key, value in bacula_job | dictsort %}
+  {{ key }} = {{ value }}
+  {%- endfor %}
+}

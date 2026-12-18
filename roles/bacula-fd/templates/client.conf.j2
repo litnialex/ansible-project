@@ -8,16 +8,16 @@ Client {
   Job Retention = 40 days
   AutoPrune = yes
   Maximum Concurrent Jobs = 3
-  {% for key, value in bacula_client | dictsort %}
+{% for key, value in bacula_client | dictsort %}
   {{ key }} = {{ value }}
-  {%- endfor %}
+{% endfor %}
 }
 
 Job {
   Name = job-{{ inventory_hostname }}
   JobDefs = DefaultFileJob
   Client = {{ inventory_hostname }}
-  {% for key, value in bacula_job | dictsort %}
+{% for key, value in bacula_job | dictsort %}
   {{ key }} = {{ value }}
-  {%- endfor %}
+{% endfor %}
 }

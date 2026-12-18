@@ -1,10 +1,15 @@
 ---
 - apt: pkg=bacula-fd update_cache=yes cache_valid_time=180
 
-- copy: src=bacula-fd.service dest=/etc/systemd/system/
+- copy:
+    dest: /etc/bacula/fileset.include
+    content: "{{ bacula_fileset_include | join('\n') }}\n"
+    mode: "0644"
+
+- copy: src=bacula-fd.service.d dest=/etc/systemd/system/
   register: systemd_conf
 
-- systemd: daemon_reload=yes
+- systemd: name=bacula-fd daemon_reload=yes state=restarted
   when: systemd_conf.changed
 
 - service: name=bacula-fd state=started
@@ -13,7 +18,7 @@
   delegate_to: "{{ bacula_dir }}"
   register: director_conf
 
-- service: state=restarted name=bacula-director
+- service: state=reloaded name=bacula-director
   delegate_to: "{{ bacula_dir }}"
   when: director_conf.changed
 

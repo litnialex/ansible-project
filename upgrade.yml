@@ -10,13 +10,14 @@
   become: true
   vars:
     reboot_cron_file: ansible-reboot   # /etc/cron.d names must not contain dots
+    type: safe
   environment:
     DEBIAN_FRONTEND: noninteractive
   tasks:
   - name: apt update and upgrade
     ansible.builtin.apt:
       update_cache: true
-      upgrade: safe
+      upgrade: {{ type }}
       dpkg_options: force-confdef,force-confold
     register: apt_upgrade
 

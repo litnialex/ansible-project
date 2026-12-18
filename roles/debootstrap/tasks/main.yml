@@ -49,7 +49,7 @@
   file: dest='{{ debootstrap_path }}/root/.ssh' state=directory mode=0600
 
 - name: SSH Copy Root Key
-  copy: dest='{{ debootstrap_path }}/root/.ssh/authorized_keys' content='{{ root_pubkey }}\n' mode=0600
+  copy: dest='{{ debootstrap_path }}/root/.ssh/authorized_keys' content='{{ root_pubkeys | join("\n") }}\n' mode=0600
 
 - name: Get ESP UUID
   command: blkid -s UUID -o value {{ debootstrap_efi_partition }}

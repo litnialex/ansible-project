@@ -16,7 +16,7 @@ X11Forwarding yes
 #HostbasedAuthentication yes
 #HostbasedUsesNameFromPacketOnly yes
 #IgnoreRhosts no
-ClientAliveInterval 0
+ClientAliveInterval 20
 PubkeyAcceptedKeyTypes +ssh-rsa
 
 {% for key, value in common_sshd_options.items() %}{% if value != 'None' %}

@@ -1,0 +1,60 @@
+---
+# Non-interactive apt update + upgrade.
+# If a reboot is needed (new kernel or /var/run/reboot-required), schedule a
+# one-time reboot at 03:00 via /etc/cron.d; the cron file deletes itself
+# before rebooting so it never fires again.
+#
+#   ansible-playbook upgrade.yml -l <hostname>
+
+- hosts: all_servers
+  become: true
+  vars:
+    reboot_cron_file: ansible-reboot   # /etc/cron.d names must not contain dots
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  tasks:
+  - name: apt update and upgrade
+    ansible.builtin.apt:
+      update_cache: true
+      upgrade: safe
+      dpkg_options: force-confdef,force-confold
+    register: apt_upgrade
+
+  - name: check /var/run/reboot-required
+    ansible.builtin.stat:
+      path: /var/run/reboot-required
+    register: reboot_required_file
+
+  - name: find newest installed kernel
+    ansible.builtin.shell: ls /boot/vmlinuz-* | sed 's|^/boot/vmlinuz-||' | sort -V | tail -n1
+    register: newest_kernel
+    changed_when: false
+
+  - name: check running kernel
+    ansible.builtin.command: uname -r
+    register: running_kernel
+    changed_when: false
+
+  - name: decide whether a reboot is needed
+    ansible.builtin.set_fact:
+      reboot_needed: >-
+        {{ reboot_required_file.stat.exists
+           or (newest_kernel.stdout | length > 0
+               and newest_kernel.stdout != running_kernel.stdout) }}
+
+  - name: schedule one-time reboot at 03:00
+    ansible.builtin.cron:
+      name: one-time reboot after upgrade
+      cron_file: "{{ reboot_cron_file }}"
+      user: root
+      minute: "0"
+      hour: "3"
+      job: "rm -f /etc/cron.d/{{ reboot_cron_file }} && /sbin/shutdown -r now"
+    when: reboot_needed | bool
+
+  - name: report
+    ansible.builtin.debug:
+      msg: >-
+        running {{ running_kernel.stdout }}, newest {{ newest_kernel.stdout }},
+        reboot-required file: {{ reboot_required_file.stat.exists }} ->
+        {{ 'reboot scheduled at 03:00' if reboot_needed | bool else 'no reboot needed' }}

@@ -1,6 +1,7 @@
 bacula_dir: bacula
 bacula_fd_password: asdfasdfasdfasdf
 bacula_fileset_include: []
+bacula_fileset_exclude: []
 bacula_job: {}
 bacula_client: {}
 

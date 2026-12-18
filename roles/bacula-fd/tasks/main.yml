@@ -6,6 +6,11 @@
     content: "{{ bacula_fileset_include | join('\n') }}\n"
     mode: "0644"
 
+- copy:
+    dest: /etc/bacula/fileset.exclude
+    content: "{{ bacula_fileset_exclude | join('\n') }}\n"
+    mode: "0644"
+
 - copy: src=bacula-fd.service.d dest=/etc/systemd/system/
   register: systemd_conf
 

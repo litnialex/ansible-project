@@ -8,6 +8,9 @@
 
 - hosts: all_servers
   become: true
+  vars:
+    # the upgrade replaces python3.11 with 3.13; don't pin the discovered path
+    ansible_python_interpreter: /usr/bin/python3
   environment:
     DEBIAN_FRONTEND: noninteractive
   tasks:

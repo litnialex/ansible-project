@@ -1,0 +1,42 @@
+---
+# Debian 12 (bookworm) -> 13 (trixie) dist-upgrade, following
+# https://www.debian.org/releases/trixie/release-notes/upgrading.html
+# Run upgrade.yml first so the host is on the latest bookworm point release.
+# Hosts that are not on bookworm are skipped. The host reboots immediately.
+#
+#   ansible-playbook dist-upgrade-debian-13.yml -l <hostname>
+
+- hosts: all_servers
+  become: true
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  tasks:
+  - name: skip hosts not on bookworm
+    ansible.builtin.meta: end_host
+    when: ansible_distribution_release != 'bookworm'
+
+  - name: point apt sources to trixie
+    ansible.builtin.shell: >-
+      grep -rlw bookworm /etc/apt/sources.list /etc/apt/sources.list.d
+      | xargs -r sed -i 's/\bbookworm\b/trixie/g'
+
+  - name: apt update and minimal upgrade
+    ansible.builtin.shell: >-
+      apt-get update &&
+      apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold
+      upgrade --without-new-pkgs
+
+  - name: full upgrade
+    ansible.builtin.apt:
+      upgrade: dist
+      dpkg_options: force-confdef,force-confold
+
+  - name: reboot into trixie kernel
+    ansible.builtin.reboot:
+
+  - name: autoremove
+    ansible.builtin.apt:
+      autoremove: true
+
+  - name: convert apt sources to deb822 format
+    ansible.builtin.command: apt -y modernize-sources

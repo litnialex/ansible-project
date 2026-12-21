@@ -23,6 +23,14 @@
       grep -rlw bullseye /etc/apt/sources.list /etc/apt/sources.list.d
       | xargs -r sed -i 's/\bbullseye\b/bookworm/g'
 
+  # bullseye has moved to archive.debian.org, but bookworm is still on the live mirrors
+  - name: point archive.debian.org sources to the live mirrors
+    ansible.builtin.shell: >-
+      grep -rl archive.debian.org /etc/apt/sources.list /etc/apt/sources.list.d
+      | xargs -r sed -i
+      -e 's#archive\.debian\.org/debian-security#security.debian.org/debian-security#g'
+      -e 's#archive\.debian\.org/debian#deb.debian.org/debian#g'
+
   # bookworm moved firmware packages out of non-free into non-free-firmware
   - name: add non-free-firmware where non-free is enabled
     ansible.builtin.shell: >-

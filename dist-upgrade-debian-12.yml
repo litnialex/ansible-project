@@ -1,0 +1,48 @@
+---
+# Debian 11 (bullseye) -> 12 (bookworm) dist-upgrade, following
+# https://www.debian.org/releases/bookworm/release-notes/upgrading.html
+# Run upgrade.yml first so the host is on the latest bullseye point release.
+# Hosts that are not on bullseye are skipped. The host reboots immediately.
+#
+#   ansible-playbook dist-upgrade-debian-12.yml -l <hostname>
+
+- hosts: all_servers
+  become: true
+  vars:
+    # the upgrade replaces python3.9 with 3.11; don't pin the discovered path
+    ansible_python_interpreter: /usr/bin/python3
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  tasks:
+  - name: skip hosts not on bullseye
+    ansible.builtin.meta: end_host
+    when: ansible_distribution_release != 'bullseye'
+
+  - name: point apt sources to bookworm
+    ansible.builtin.shell: >-
+      grep -rlw bullseye /etc/apt/sources.list /etc/apt/sources.list.d
+      | xargs -r sed -i 's/\bbullseye\b/bookworm/g'
+
+  # bookworm moved firmware packages out of non-free into non-free-firmware
+  - name: add non-free-firmware where non-free is enabled
+    ansible.builtin.shell: >-
+      grep -rlw non-free /etc/apt/sources.list /etc/apt/sources.list.d
+      | xargs -r sed -i '/non-free-firmware/! s/\bnon-free\b/& non-free-firmware/'
+
+  - name: apt update and minimal upgrade
+    ansible.builtin.shell: >-
+      apt-get update &&
+      apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold
+      upgrade --without-new-pkgs
+
+  - name: full upgrade
+    ansible.builtin.apt:
+      upgrade: dist
+      dpkg_options: force-confdef,force-confold
+
+  - name: reboot into bookworm kernel
+    ansible.builtin.reboot:
+
+  - name: autoremove
+    ansible.builtin.apt:
+      autoremove: true

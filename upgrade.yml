@@ -14,6 +14,36 @@
   environment:
     DEBIAN_FRONTEND: noninteractive
   tasks:
+  # grub-pc's postinst fails non-interactively when none of the disks in
+  # grub-pc/install_devices exist (e.g. KVM guests from new_guest.yml, where
+  # grub-install ran on the host, or a disk whose by-id path changed).
+  # In that case confirm an empty list so the upgrade skips grub-install.
+  - name: check grub-pc install devices
+    ansible.builtin.shell: |
+      [ -n "$(dpkg-query -W -f='${Version}' grub-pc 2>/dev/null)" ] || { echo absent; exit 0; }
+      devs=$(debconf-show grub-pc | sed -n 's|^..grub-pc/install_devices: *||p' | tr ',' ' ')
+      for d in $devs; do [ -e "$d" ] && { echo ok; exit 0; }; done
+      echo stale
+    register: grub_devices
+    changed_when: false
+
+  - name: allow empty grub-pc install devices
+    ansible.builtin.debconf:
+      name: grub-pc
+      question: "{{ item.question }}"
+      vtype: "{{ item.vtype }}"
+      value: "{{ item.value }}"
+    loop:
+      - { question: grub-pc/install_devices, vtype: multiselect, value: "" }
+      - { question: grub-pc/install_devices_empty, vtype: boolean, value: "true" }
+    when: grub_devices.stdout == 'stale'
+
+  - name: finish configuring packages left by an earlier failed upgrade
+    ansible.builtin.command: dpkg --configure -a --force-confdef --force-confold
+    register: dpkg_configure
+    changed_when: dpkg_configure.stdout | length > 0
+    when: grub_devices.stdout == 'stale'
+
   - name: apt update and upgrade
     ansible.builtin.apt:
       update_cache: true

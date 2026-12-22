@@ -4,7 +4,8 @@ lang: C.UTF-8
 timezone: UTC
 preffered_mirror: 'http://mirror.yandex.ru'
 ssh_listen_port: '{{ ansible_ssh_port | d("22") }}'
-apt_download_limit: 10000
+apt_download_limit: 50M
+ssh_config: ""
 common_sshd_options:
   LogLevel: INFO
   AcceptEnv: EDITOR
@@ -16,10 +17,10 @@ common_sysctl:
   net.ipv6.conf.all.disable_ipv6: 1
 
 common_grub_defaults:
-  GRUB_CMDLINE_LINUX_DEFAULT: 'console=tty {{ grub_cmdline_append | d() }}'
+  GRUB_CMDLINE_LINUX_DEFAULT: 'console=tty0 {{ grub_cmdline_append | d() }}'
   GRUB_TERMINAL_INPUT: "console serial"
   GRUB_TERMINAL_OUTPUT: "console serial"
-  GRUB_SERIAL_COMMAND: "serial --speed=38400 --unit=1 --word=8 --parity=no --stop=1"
+  GRUB_SERIAL_COMMAND: "serial --unit=1 --speed=115200 --word=8 --parity=no --stop=1"
 
 # list of modules to add into /etc/modules-load.d/90-ansible-common.conf
 common_modules_load:

@@ -2,6 +2,7 @@
   group_by:
     key: virt_{{ ansible_virtualization_type }}_{{ ansible_virtualization_role }}
   tags: common_grub
+  changed_when: False
 
 - name: Setup Grub Environment
   lineinfile: dest=/etc/default/grub line='{{item.key}}="{{item.value}}"' regexp='^{{ item.key }}=.*' create=no backup=yes

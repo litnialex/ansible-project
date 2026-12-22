@@ -1,6 +1,10 @@
 ---
-- name: Configure sources
+- name: Configure sources.list
   template: src='apt/sources.list.{{ansible_distribution}}' dest=/etc/apt/sources.list backup=yes
+
+- name: Configure debian.sources
+  template: src='apt/debian.sources.{{ansible_distribution_release}}' dest=/etc/apt/sources.list.d/debian.sources backup=yes
+  when: ansible_distribution_release in ['trixie',]
 
 - name: APT Configuration
   template: src=apt/conf dest=/etc/apt/apt.conf.d/99ansible owner=root group=root

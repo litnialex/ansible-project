@@ -17,3 +17,6 @@ Host *
   ServerAliveInterval 15
   #HostbasedAuthentication yes
   EnableSSHKeysign yes
+
+{{ ssh_config }}
+

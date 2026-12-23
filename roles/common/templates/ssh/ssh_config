@@ -1,4 +1,5 @@
 #{{ ansible_managed }}
+{{ ssh_config }}
 
 # local-site hosts usually listen the same ssh port as this host does
 Host !*.* *
@@ -17,6 +18,4 @@ Host *
   ServerAliveInterval 15
   #HostbasedAuthentication yes
   EnableSSHKeysign yes
-
-{{ ssh_config }}
 

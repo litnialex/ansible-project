@@ -54,3 +54,13 @@
 - name: start/stop bind service
   service: name={{ bind_service_name }} state={{ bind_service_state }} enabled={{ bind_service_enabled }}
   tags: service
+
+- name: use local bind as resolver
+  copy:
+    dest: /etc/resolv.conf
+    content: |
+      # {{ ansible_managed }}
+      nameserver 127.0.0.1
+      search {{ domain }}
+  when: bind_service_state == 'started'
+  tags: resolv
